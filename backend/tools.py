@@ -30,9 +30,13 @@ class DataTools:
                     "shape": {"rows": len(result), "columns": len(result.columns)}
                 }
             elif isinstance(result, pd.Series):
+                # Convert to dict with string keys to ensure JSON serializable
+                series_dict = result.head(100).to_dict()
+                # Handle tuple keys (from groupby operations)
+                safe_dict = {str(k): v for k, v in series_dict.items()}
                 return {
                     "type": "series",
-                    "data": result.head(100).to_dict()
+                    "data": safe_dict
                 }
             else:
                 return {
